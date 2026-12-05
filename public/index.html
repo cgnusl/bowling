@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#08040f">
+<title>NEON BOWL · Tablet</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='14' fill='%238a2bff'/><circle cx='12' cy='12' r='2.2' fill='%23210638'/><circle cx='19' cy='13' r='2.2' fill='%23210638'/><circle cx='13' cy='20' r='2.2' fill='%23210638'/></svg>">
+<link rel="stylesheet" href="host.css">
+</head>
+<body>
+<div id="stage">
+  <canvas id="scene"></canvas>
+  <div class="vignette"></div>
+  <div class="scanlines"></div>
+
+  <header id="topbar">
+    <div class="brand"><span class="dot"></span>NEON<span class="thin">BOWL</span></div>
+    <div class="top-right">
+      <button id="btnPause" class="pill-btn hidden" title="Oyunu duraklat">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1.5"></rect><rect x="14" y="5" width="4" height="14" rx="1.5"></rect></svg>
+        <span id="btnPauseText">Duraklat</span>
+      </button>
+      <div id="roomPill">ODA <b id="roomCode">----</b></div>
+      <div id="net"><i id="netDot"></i><span id="ping">— ms</span></div>
+    </div>
+  </header>
+
+  <section id="scoreboard" class="hidden">
+    <div class="board-head">
+      <div class="board-title">SKOR TABLOSU</div>
+      <div id="framesHead" class="frames-head"></div>
+    </div>
+    <div id="boardRows" class="board-rows"></div>
+  </section>
+
+  <section id="turnHud" class="hidden">
+    <div class="turn-line"><span class="turn-dot" id="turnDot"></span><span id="turnName">—</span></div>
+    <div class="turn-sub" id="turnSub">1. ATIŞ</div>
+    <button id="btnSkip" class="skip-btn hidden">Sırayı atla</button>
+  </section>
+
+  <section id="powerHud" class="hidden">
+    <div class="power-title">GÜÇ</div>
+    <div class="power-track"><div class="power-fill" id="powerFill"></div></div>
+    <div class="power-num" id="powerNum">0</div>
+  </section>
+
+  <div id="aimHint" class="hidden">Telefonundan topu yukarı doğru savur</div>
+
+  <div id="flash" class="hidden"><span id="flashText">STRIKE!</span></div>
+
+  <section id="lobby">
+    <div class="lobby-card">
+      <div class="lobby-left">
+        <div class="eyebrow">TABLET HAZIR</div>
+        <h1>Telefonla<br><em>bowling</em></h1>
+        <p class="lead">Telefonundan bu odaya katıl, topu savur. Kukalar, skor ve tüm aksiyon bu ekranda.</p>
+
+        <div class="join-block">
+          <span class="label">TELEFONDA AÇ</span>
+          <div class="join-url" id="joinUrl">http://…:8080/t</div>
+          <div class="code-row">
+            <div class="code-box">
+              <span>ODA KODU</span>
+              <b id="bigCode">— — — —</b>
+            </div>
+            <div class="hint">Telefon ve tablet<br>aynı Wi-Fi ağında olmalı.</div>
+          </div>
+        </div>
+
+        <div id="lobbyPlayers" class="players"></div>
+
+        <div class="lobby-actions">
+          <button id="btnStart" class="btn primary" disabled>Oyunu Başlat<small>en az 1 oyuncu</small></button>
+          <button id="btnLocal" class="btn ghost">Bu ekrandan oyna</button>
+        </div>
+      </div>
+
+      <div class="lobby-right">
+        <div class="qr-frame"><div id="qrBox" class="qr-box"><span>QR</span></div></div>
+        <div class="qr-cap">Kamera ile okut</div>
+        <div class="howto">
+          <div class="howto-step"><b>1</b><span>Telefonla siteyi aç</span></div>
+          <div class="howto-step"><b>2</b><span>İsmini yaz, katıl</span></div>
+          <div class="howto-step"><b>3</b><span>Sıran gelince yukarı savur</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="pauseOverlay" class="hidden">
+    <div class="pause-card">
+      <div class="eyebrow">OYUN DURAKLATILDI</div>
+      <h2>Mola</h2>
+      <p>Kukalar ve skor olduğu yerde bekliyor. Telefonlar da kilitlendi.</p>
+      <div class="over-actions">
+        <button id="btnResume" class="btn primary">Devam Et</button>
+        <button id="btnEndGame" class="btn ghost">Oyunu Bitir</button>
+        <button id="btnToLobby" class="btn ghost">Lobiye Dön</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="gameover" class="hidden">
+    <div class="over-card">
+      <div class="eyebrow">OYUN BİTTİ</div>
+      <h2 id="winnerText">Kazanan: —</h2>
+      <div id="finalRows" class="final-rows"></div>
+      <div class="over-actions">
+        <button id="btnAgain" class="btn primary">Yeniden Oyna</button>
+        <button id="btnNewPlayers" class="btn ghost">Oyuncuları Değiştir</button>
+      </div>
+    </div>
+  </section>
+
+  <div id="connLost" class="hidden">
+    <div class="lost-card">
+      <h3>Bağlantı koptu</h3>
+      <p>Sunucuya yeniden bağlanılıyor…</p>
+    </div>
+  </div>
+
+  <div id="toast" class="hidden"></div>
+</div>
+
+<script type="module" src="host.js"></script>
+</body>
+</html>

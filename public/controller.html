@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#08040f">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>NEON BOWL · Kumanda</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='14' fill='%238a2bff'/><circle cx='12' cy='12' r='2.2' fill='%23210638'/><circle cx='19' cy='13' r='2.2' fill='%23210638'/><circle cx='13' cy='20' r='2.2' fill='%23210638'/></svg>">
+<link rel="stylesheet" href="controller.css">
+</head>
+<body>
+<div id="app">
+
+  <!-- KATILMA -->
+  <section id="joinScreen" class="screen">
+    <div class="join-wrap">
+      <div class="logo">
+        <div class="logo-ball"><i></i><i></i><i></i></div>
+        <div class="logo-text">NEON<b>BOWL</b></div>
+      </div>
+      <p class="tagline">Telefonun kumanda, tabletin pist.</p>
+
+      <form id="joinForm" autocomplete="off">
+        <label class="field">
+          <span>İSMİN</span>
+          <input id="nameInput" type="text" maxlength="12" placeholder="Adın" autocomplete="nickname" required>
+        </label>
+        <label class="field">
+          <span>ODA KODU</span>
+          <input id="codeInput" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="0000" required>
+        </label>
+        <button id="joinBtn" class="join-btn" type="submit">Odaya Katıl</button>
+        <div id="joinError" class="join-error"></div>
+      </form>
+
+      <div class="join-tip">Oda kodu tablet ekranında yazıyor.<br>Telefon ve tablet aynı Wi-Fi'da olmalı.</div>
+    </div>
+  </section>
+
+  <!-- OYUN -->
+  <section id="playScreen" class="screen hidden">
+    <header class="top">
+      <div class="me"><i id="meDot"></i><span id="meName">—</span></div>
+      <div class="room"><span>ODA</span><b id="roomCode">—</b></div>
+    </header>
+
+    <div id="turnCard" class="turn-card">
+      <div class="turn-eyebrow" id="turnEyebrow">BEKLE</div>
+      <div class="turn-name" id="turnTitle">Oyun başlıyor…</div>
+      <div class="turn-meta" id="turnMeta">—</div>
+      <div class="turn-bar"><div id="turnBarFill"></div></div>
+    </div>
+
+    <div id="scoreStrip" class="score-strip"></div>
+
+    <div id="pad" class="pad">
+      <canvas id="mini" class="mini"></canvas>
+
+      <div class="meter">
+        <div class="meter-track"><div id="meterFill" class="meter-fill"></div></div>
+        <div class="meter-label">GÜÇ <b id="meterNum">0</b></div>
+      </div>
+
+      <div class="ball" id="ball">
+        <i class="h1"></i><i class="h2"></i><i class="h3"></i>
+        <span class="shine"></span>
+      </div>
+
+      <div class="pad-hint" id="padHint">
+        <b>Yukarı doğru savur</b>
+        <small>Yön için sağa/sola kaydır · kavis için kıvır</small>
+      </div>
+
+      <div id="sensorBar" class="sensor-bar">
+        <button id="btnSensor" class="sensor-btn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+            <rect x="7" y="2.5" width="10" height="19" rx="2.5"></rect>
+            <path d="M10.5 5.5h3"></path>
+          </svg>
+          <span id="sensorBtnText">Sallayarak at</span>
+        </button>
+        <div id="sensorState" class="sensor-state">kapalı</div>
+      </div>
+
+      <div id="padLock" class="pad-lock hidden">
+        <div class="lock-icon">⏳</div>
+        <div class="lock-text" id="lockText">Sıra: —</div>
+        <div class="lock-sub">Telefonu hazır tut</div>
+      </div>
+
+      <div id="resultPop" class="result-pop">
+        <b id="resultPins">7</b><span>KUKA</span>
+      </div>
+    </div>
+
+    <footer class="foot">
+      <div id="netDot" class="net-dot"></div>
+      <span>NEON BOWL</span>
+      <span id="footPing">—</span>
+    </footer>
+  </section>
+
+  <section id="overScreen" class="screen hidden">
+    <div class="over-wrap">
+      <div class="over-eyebrow">OYUN BİTTİ</div>
+      <h1 id="overTitle">—</h1>
+      <div id="overScores" class="over-scores"></div>
+      <p class="over-tip">Yeniden oynamak için tabletteki ekrana bak.</p>
+    </div>
+  </section>
+
+  <div id="closedScreen" class="screen hidden">
+    <div class="over-wrap">
+      <div class="over-eyebrow">BAĞLANTI</div>
+      <h1>Oda kapandı</h1>
+      <p class="over-tip">Tablet ekranındaki oyun kapatıldı. Yeniden katılmak için sayfayı yenile.</p>
+      <button class="join-btn small" onclick="location.reload()">Yenile</button>
+    </div>
+  </div>
+
+</div>
+<script src="controller.js"></script>
+</body>
+</html>
