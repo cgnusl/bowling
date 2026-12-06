@@ -26,8 +26,17 @@ const HOST = process.env.HOST || undefined;
 const ROOT = path.join(__dirname, 'public');
 const CERT_DIR = path.join(__dirname, 'certs');
 
-// Telefonlarin acacagi adres (HTTPS varsa hareket sensorleri de calisir)
-let phoneBase = `http://${'0.0.0.0'}:${PORT}`;
+// Telefonlarin acacagi adres.
+// Yayindayken alan adi kullanilir; yerel agda IP'ye donmek icin USE_PUBLIC=0.
+// PUBLIC_URL=https://ornek.com seklinde tam adres de verilebilir.
+const PUBLIC_DOMAIN = (process.env.PUBLIC_HOST || 'bowling-ydv6.onrender.com').replace(/^https?:\/\//, '').replace(/\/+$/, '');
+const PUBLIC_URL = (process.env.PUBLIC_URL || `https://${PUBLIC_DOMAIN}`).replace(/\/+$/, '');
+const USE_PUBLIC = process.env.USE_PUBLIC !== '0';
+// Render gibi barindiricilarda TLS disarida sonlanir; yerelde sensorler icin kendimiz acariz.
+const IS_HOSTED = !!(process.env.RENDER || process.env.RENDER_EXTERNAL_URL);
+const SELF_TLS = process.env.SELF_TLS !== '0' && !IS_HOSTED;
+
+let phoneBase = USE_PUBLIC ? PUBLIC_URL : `http://localhost:${PORT}`;
 
 const MIME = {
   '.html': 'text/html; charset=utf-8',
@@ -319,9 +328,11 @@ function serve(req, res) {
     return sendJson(res, 200, {
       ip: IP,
       port: PORT,
-      httpsPort: HTTPS_PORT,
+      publicUrl: PUBLIC_URL,
+      phoneBase,
+      httpsPort: SELF_TLS ? HTTPS_PORT : null,
       url: `http://${IP}:${PORT}`,
-      httpsUrl: `https://${IP}:${HTTPS_PORT}`,
+      httpsUrl: USE_PUBLIC ? PUBLIC_URL : `https://${IP}:${HTTPS_PORT}`,
       join: `${phoneBase}/t`,
       tls: phoneBase.startsWith('https'),
     });
@@ -632,7 +643,8 @@ async function ensureCert() {
 }
 
 async function main() {
-  const tls = await ensureCert();
+  // Barindiricida TLS disarida sonlanir; yerelde sensorler icin kendinden imzali sertifika acariz.
+  const tls = SELF_TLS ? await ensureCert() : null;
   let httpsServer = null;
 
   if (tls) {
@@ -640,11 +652,13 @@ async function main() {
     httpsServer.on('upgrade', handleUpgrade);
     httpsServer.on('error', (e) => {
       console.log(`  HTTPS port ${HTTPS_PORT} acilamadi (${e.code}); telefon icin HTTP kullanilacak.`);
-      phoneBase = `http://${IP}:${PORT}`;
+      if (!USE_PUBLIC) phoneBase = `http://${IP}:${PORT}`;
     });
   }
 
-  phoneBase = httpsServer ? `https://${IP}:${HTTPS_PORT}` : `http://${IP}:${PORT}`;
+  if (!USE_PUBLIC) {
+    phoneBase = httpsServer ? `https://${IP}:${HTTPS_PORT}` : `http://${IP}:${PORT}`;
+  }
 
   if (httpsServer) {
     httpsServer.listen(HTTPS_PORT, HOST, () => {
@@ -660,12 +674,19 @@ async function main() {
     console.log(`  Tablet / sunucu : http://localhost:${PORT}  (${addr && addr.address})`);
     console.log(`  Telefon         : ${phoneBase}/t`);
     console.log(`  Ag IP           : ${IP}`);
-    if (!httpsServer) {
+    if (IS_HOSTED) {
+      console.log(`  Yayin adresi    : ${PUBLIC_URL}  (TLS saglayici tarafindan)`);
+    } else if (!httpsServer) {
       console.log('  HTTPS yok -> telefonu sallayarak atma calismayabilir (savurma calisir).');
     }
     console.log('');
-    console.log('  Telefon ve tablet ayni Wi-Fi aginda olmali.');
-    if (httpsServer) console.log('  Telefonda sertifika uyarisi cikarsa: Gelismis -> Devam et.');
+    if (USE_PUBLIC) {
+      console.log('  Telefonlar yayin adresini acar; internet baglantisi gerekir.');
+      if (!IS_HOSTED) console.log('  Yerel agda oynamak icin: USE_PUBLIC=0  (ornek: set USE_PUBLIC=0 && node server.js)');
+    } else {
+      console.log('  Telefon ve tablet ayni Wi-Fi aginda olmali.');
+      if (httpsServer) console.log('  Telefonda sertifika uyarisi cikarsa: Gelismis -> Devam et.');
+    }
     console.log('  Kapatmak icin Ctrl+C.');
     console.log('');
   });

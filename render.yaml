@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: bowling
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: node server.js
+    healthCheckPath: /api/info
+    envVars:
+      - key: NODE_VERSION
+        value: "20"
+      - key: USE_PUBLIC
+        value: "1"
+      - key: PUBLIC_HOST
+        value: bowling-ydv6.onrender.com

@@ -21,6 +21,9 @@ const CFG = {
   pinRest: 0.92,
   pinFriction: 3.4,
   maxSpeed: 12,
+  // Nisan: angle 0..1 -> yana acilma. Tam egimde en dis kuka vurulur, oluge kacmaz.
+  aimSide: 0.265,     // yanal hiz katsayisi
+  aimOffset: 0.13,    // baslangic yan kaymasi
 };
 
 const PIN_LAYOUT = [];
@@ -239,11 +242,11 @@ class Game {
     const speed = 7.0 + power * 3.8;
     // Ekran yonu: kamera +Z'ye baktigi icin dunya -X = ekranin SAGI.
     // angle > 0 (saga savurma) topu ekranda saga gondersin.
-    const side = -angle * 0.22;
+    const side = -angle * CFG.aimSide;
 
     this.aim = null;
     this.ball = {
-      x: -angle * 0.12,
+      x: -angle * CFG.aimOffset,
       z: 0.15,
       vx: side - spin * 0.05,
       vz: speed,

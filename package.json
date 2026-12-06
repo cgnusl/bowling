@@ -3,6 +3,9 @@
   "version": "1.0.0",
   "description": "Tablet + telefon neon bowling oyunu (telefon kumanda, tablet pist)",
   "main": "server.js",
+  "engines": {
+    "node": ">=18"
+  },
   "scripts": {
     "start": "node server.js",
     "sim": "node tools/sim.js",

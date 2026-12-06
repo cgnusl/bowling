@@ -11,27 +11,43 @@ Fizik ve skor sunucuda çalışır, tablet yalnızca çizer — böylece tüm te
 
 ## 1. Çalıştırma
 
+### Yayında (Render)
+
+Site: **https://bowling-ydv6.onrender.com**
+
+- Tablet: `https://bowling-ydv6.onrender.com`
+- Telefon: `https://bowling-ydv6.onrender.com/t`
+- Telefonlar ekrandaki QR'ı okutur; kod otomatik gelir.
+
+Telefonların açacağı adres artık **IP değil, alan adı**. Yayın adresi `render.yaml`
+ve `PUBLIC_HOST` ile sabitlendi; TLS'i Render sonlandırdığı için sallayarak atma
+(ivmeölçer) doğrudan çalışır, sertifika uyarısı çıkmaz.
+
+Yeniden dağıtmak için: Render'da servisi güncelle veya depoyu push et. Ortam değişkenleri:
+
+| Değişken | Varsayılan | Açıklama |
+| --- | --- | --- |
+| `PUBLIC_HOST` | `bowling-ydv6.onrender.com` | QR/telefon adresinin alan adı |
+| `PUBLIC_URL` | `https://<PUBLIC_HOST>` | Tam adres (şema dahil) |
+| `USE_PUBLIC` | `1` | `0` yapınca yerel ağ IP'sine döner |
+| `PORT` | `8080` | Render bunu kendi verir |
+
+### Yerel ağda (internet yok)
+
 1. [Node.js](https://nodejs.org) kurulu olsun (LTS yeterli).
 2. `start.bat` dosyasına çift tıkla.
    - Alternatif: klasörde terminal aç, `npm install` sonra `node server.js` yaz.
-3. Tablet/dizüstü tarayıcıda **http://localhost:8080** açılır (start.bat kendisi açar).
+3. Aynı Wi-Fi'daki telefonlar için yerel moda geç:
 
-Konsolda şuna benzer adresler yazar:
+   ```powershell
+   $env:USE_PUBLIC=0; node server.js
+   ```
 
-```
-Tablet / sunucu : http://localhost:8080
-Telefon         : https://192.168.1.12:8440/t
-HTTPS hazir     : https://192.168.1.12:8440   (telefon sallama icin)
-```
+   Konsolda telefon adresi IP olarak yazar (`https://192.168.x.x:8440/t`).
 
-**Telefonlar bu adresi açar.** Telefon ve tablet **aynı Wi-Fi ağında** olmalı.
-Ekrandaki **QR kodu** telefon kamerasıyla okutmak en kolay yol.
-
-> İnternet gerekmez, her şey yerel ağda çalışır.
-> Telefonlar `https://...:8440` adresini kullanır; bu adres **sallayarak atma** (ivmeölçer)
-> için gerekir, çünkü tarayıcılar hareket sensörlerini yalnızca güvenli bağlantıda açar.
-> Sertifika kendinden imzalıdır: telefonda bir kez **"Gelişmiş → Devam et / Yine de git"**
-> deyip geç. HTTPS açılmazsa sunucu otomatik olarak HTTP'ye döner; savurma yine çalışır.
+> Yerel modda HTTPS kendinden imzalıdır: telefonda bir kez
+> **"Gelişmiş → Devam et / Yine de git"** deyip geç. HTTPS açılmazsa sunucu
+> otomatik HTTP'ye döner; savurma yine çalışır.
 
 ---
 
@@ -49,7 +65,8 @@ Ekrandaki **QR kodu** telefon kamerasıyla okutmak en kolay yol.
   **A) Sallayarak (önerilen):** telefon ekranındaki **"Sallayarak at"** düğmesine bir kez bas
   (izin isterse **İzin Ver**). Sonra telefonu ileri doğru salla → top fırlar.
   - Sallama şiddeti = atış gücü (canlı güç çubuğunda görünür)
-  - Telefonu sağa/sola **yatırarak** yönü belirle; mini pistte nişan çizgisi canlı güncellenir
+  - Telefonu sağa/sola **yatırarak** yönü belirle; mini pistte nişan çizgisi canlı güncellenir.
+    Telefonu sonuna kadar yatırırsan top **en dıştaki kukayı** (7 / 10) vurur; oluk olmaz.
 
   **B) Savurarak:** parmağını aşağıdan yukarı savur.
   - **Yukarı ne kadar çok çekersen** → o kadar güçlü atış
@@ -57,7 +74,8 @@ Ekrandaki **QR kodu** telefon kamerasıyla okutmak en kolay yol.
   - **Savururken kıvırma** → topun kavisi (spin)
 
 - Telefondaki **kuka panosu** hangi kukaların ayakta (beyaz) hangilerinin düştüğünü (✕) canlı gösterir;
-  üstünde "X ayakta · Y düştü" yazar. Altında topun pistteki yeri ve nişan çizgisi görünür.
+  üstünde "X ayakta · Y düştü" yazar. Pano tabletle **aynı yönden** bakar: 1 numaralı kuka en altta
+  (sana en yakın), arka sıra (7–10) en üstte. Altında topun pistteki yeri ve nişan çizgisi görünür.
 
 Tablet ile tek başına denemek için lobide **"Bu ekrandan oyna"** düğmesi var;
 aynı savurma hareketini fare/dokunmatik ile yaparsın. Masaüstünde klavye de çalışır:
@@ -105,12 +123,13 @@ Kopmalar:
 ## 5. Dosya yapısı
 
 ```
-server.js          HTTP + HTTPS (8440) sunucusu, oda yönetimi, QR, yeniden bağlanma
+server.js          HTTP + HTTPS (yerelde 8440) sunucusu, oda yönetimi, QR, yeniden bağlanma
 engine.js          Otoriter fizik (top/kuka çarpışması) + 10 frame skor + duraklatma
 public/index.html  Tablet arayüzü
 public/host.js     Three.js sahnesi, skor tablosu, ses sentezi, klavye kontrolü, duraklatma
 public/controller.html / controller.js / controller.css   Telefon kumandası + sensör
-certs/             Otomatik üretilen kendinden imzalı HTTPS sertifikası (git'e ekleme)
+certs/             Yerel modda otomatik üretilen kendinden imzalı HTTPS sertifikası
+render.yaml        Render yayın yapılandırması (PUBLIC_HOST = bowling-ydv6.onrender.com)
 tools/             Test araçları (sim, e2e, game2, flow, phone, shot, reconnect, hostresume,
                    sensor, pause, visual3/visual4)
 ```
