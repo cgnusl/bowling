@@ -1189,8 +1189,8 @@ function onThrowStart() {
 /* ---------------------------- yol tahmini ---------------------------- */
 function predict(angle, power, spin) {
   // ekran yonu: kamera +Z'ye baktigi icin dunya -X = ekranin SAGI
-  let z = 0.15, x = -angle * 0.12;
-  let vx = -angle * 0.22 - spin * 0.05;
+  let z = 0.15, x = -angle * 0.115;
+  let vx = -angle * 0.235 - spin * 0.05;
   let vz = 7.0 + power * 3.8;
   const h = 1 / 60;
   const out = [{ x, z }];

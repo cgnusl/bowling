@@ -411,7 +411,7 @@
     const dy = gesture.startY - gesture.y;
     const dx = gesture.x - gesture.startX;
     const power = clamp(dy / (r.height * 0.62), 0, 1);
-    const angle = clamp(dx / (r.width * 0.72), -1, 1);
+    const angle = clamp(dx / (r.width * 0.55), -1, 1);
     const spin = clamp((gesture.vxLate - gesture.vxEarly) * 0.55, -1, 1);
     gesture.power = power;
     gesture.angle = angle;
@@ -661,7 +661,16 @@
     // ilk örnek telefonun doğal tutuş açısıdır -> sıfır noktası
     if (motion.tiltZero === null) motion.tiltZero = gamma;
     motion.tiltAvailable = true;
-    motion.tilt = clamp((gamma - motion.tiltZero) / 26, -1, 1);
+    motion.tilt = clamp((gamma - motion.tiltZero) / 16, -1, 1);
+  }
+
+  // eğim -> nişan açısı (ölü bölge + hafif kazanç; kenar kukalara erişim için)
+  function aimAngle() {
+    let t = clamp(motion.tiltSmooth || 0, -1, 1);
+    const dead = 0.05;
+    if (Math.abs(t) < dead) return 0;
+    t = Math.sign(t) * (Math.abs(t) - dead) / (1 - dead);
+    return clamp(t * 1.12, -1, 1);
   }
 
   function onMotion(e) {
@@ -738,8 +747,7 @@
 
   function doSensorThrow(power) {
     if (!canThrowNow() || isDragging) return;
-    let tilt = clamp(motion.tiltSmooth || 0, -1, 1);
-    if (Math.abs(tilt) < 0.06) tilt = 0;
+    const tilt = aimAngle();
     const payload = { power, angle: tilt, spin: tilt * 0.3 };
     send({ t: 'throw', ...payload });
     motion.cooldownUntil = performance.now() + 1000;
@@ -782,10 +790,7 @@
     const now = performance.now();
     if (now - motion.lastTiltSend < 80) return;
 
-    let tilt = motion.tiltSmooth;
-    const dead = 0.05;
-    if (Math.abs(tilt) < dead) tilt = 0;
-    else tilt = Math.sign(tilt) * (Math.abs(tilt) - dead) / (1 - dead);
+    const tilt = aimAngle();
 
     // gereksiz ağ trafiğini azalt: değer değişmediyse seyrek gönder
     if (motion.lastTiltValue !== null &&
@@ -823,8 +828,8 @@
 
   function predict(angle, power, spin) {
     // ekran yonu: kamera +Z'ye baktigi icin dunya -X = ekranin SAGI
-    let z = 0.15, x = -angle * 0.12;
-    let vx = -angle * 0.22 - spin * 0.05;
+    let z = 0.15, x = -angle * 0.115;
+    let vx = -angle * 0.235 - spin * 0.05;
     let vz = 7.0 + power * 3.8;
     const h = 1 / 60;
     const out = [{ x, z }];
@@ -891,14 +896,15 @@
     ctx.lineWidth = 1;
     ctx.stroke();
 
-    // kuka noktalari: 1-2-3-4 dizilim
+    // kuka noktalari: 1-2-3-4 dizilim (1 numarali kuka en onde = panonun altinda)
     const rows = [1, 2, 3, 4];
     let idx = 0;
     for (let r = 0; r < rows.length; r++) {
       const count = rows[r];
-      const py = deckCY + (r - 1.5) * rowGap;
+      const py = deckCY + (1.5 - r) * rowGap;
       for (let i = 0; i < count; i++) {
-        const px = deckCX + (i - (count - 1) / 2) * colGap;
+        // dunya -X = ekranin sagi; panoyu tabletle ayni yonde goster
+        const px = deckCX - (i - (count - 1) / 2) * colGap;
         const pin = pins[idx++];
         const down = pin && pin.down;
         if (!pin) continue;
